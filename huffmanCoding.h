@@ -13,3 +13,7 @@ Node* buildTree(unordered_map<unsigned char, uint64_t>& freqMap);
 unordered_map<unsigned char, string> generateCodes(Node* root);
 
 void destroyTree(Node* root);
+
+void compressFile(const string& inputFilepath, const string& outputFilepath);
+
+void decompressFile(const string& inputFilepath, const string& outputFilepath);
