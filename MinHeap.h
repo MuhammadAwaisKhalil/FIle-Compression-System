@@ -6,6 +6,7 @@
 using namespace std;
 
 class MinHeap {
+	public:
 	void insert(Node* node) {
 		if (!node) throw invalid_argument("MinHeap::insert:null node");
 		data.push_back({ node, nextseq++ });
@@ -41,10 +42,18 @@ class MinHeap {
 			data.push_back({ n, nextseq++ });
 		}
 
-		for (int i = (data.size()) / 2; i > 0; i--) {
+		for (int i = static_cast<int>(data.size()) / 2 - 1; i >= 0; i--) {
 			heapify(i);
 		}
 	}
+	size_t getSize() const{
+		return data.size();
+	}
+
+	bool isEmpty() const{
+		return data.empty();
+	}
+
 
 private:
 	struct Entry { Node* node; uint64_t seq; };
