@@ -6,6 +6,7 @@
 #include<string>
 #include<stdexcept>
 #include<cstring>
+#include<algorithm>
 
 using namespace std;
 
@@ -263,6 +264,10 @@ Node* buildTree(unordered_map<unsigned char, uint64_t>& freqMap)
     {
         nodes.push_back(new Node(charInfo.first, charInfo.second));
     }
+     // Make tie-breaking identical in compress and decompress:
+    // unordered_map iteration order is not deterministic across insertion histories.
+    sort(nodes.begin(), nodes.end(),
+         [](Node* x, Node* y) { return x->ch < y->ch; });
 
     if(nodes.size()==1)
     {
