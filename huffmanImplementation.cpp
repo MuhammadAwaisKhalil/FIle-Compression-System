@@ -328,3 +328,5 @@ void destroyTree(Node* root)
 
     delete root;
 }
+
+void analyzeFile(const string& inputFile, const string& outputFile);

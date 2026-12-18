@@ -1,26 +1,12 @@
-#include<iostream>
+#include <iostream>
+#include <string>
 #include "huffmanCoding.h"
-#include<string>
+#include "report.cpp"
 
 using namespace std;
+
 int main(int argc, char* argv[])
 {
-    if (argc == 1)
-    {
-        unordered_map<unsigned char, uint64_t> freqs = {
-            {'a', 3}, {'b', 2}, {'c', 1}
-        };
-
-        Node* root = buildTree(freqs);
-        auto codes = generateCodes(root);
-        for (auto& [ch, code] : codes)
-        {
-            cout << ch << " -> " << code << "\n";
-        }
-        destroyTree(root);
-        return 0;
-    }
-
     if (argc == 4)
     {
         try
@@ -31,8 +17,7 @@ int main(int argc, char* argv[])
 
             if (mode == "compress")
             {
-                compressFile(input, output);
-                cout << "Compressed " << input << " to " << output << "\n";
+                analyzeFile(input, output);
                 return 0;
             }
             if (mode == "decompress")
