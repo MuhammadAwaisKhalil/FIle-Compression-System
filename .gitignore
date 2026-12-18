@@ -443,3 +443,5 @@ Data/
 
 # Optional: uncomment if you don't want to push your sample text file
 # sample.txt
+*.vcxproj.filters
+*.vcxproj
