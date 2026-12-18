@@ -9,14 +9,16 @@
 
 using namespace std;
 
-const uint64_t HEADER_SIZE = 4 + 8 + (256 * 8); // "HUF1" + original size + 256 freq counts
+const uint64_t HEADER_SIZE = 4 + 8 + (256 * 8); // "HUF1" + original byte count + 256 freq counts
 
 uint64_t getFileSize(const string& path)
 {
     ifstream file(path, ios::binary | ios::ate);
     if (!file) return 0;
+
     return static_cast<uint64_t>(file.tellg());
 }
+
 
 string formatChar(unsigned char ch)
 {
@@ -24,13 +26,22 @@ string formatChar(unsigned char ch)
     if (ch == '\r') return "\\r";
     if (ch == '\t') return "\\t";
     if (ch == ' ')  return "' '";
-    if (ch >= 32 && ch <= 126) return string(1, static_cast<char>(ch));
-    return "0x" + to_string(static_cast<int>(ch));
+
+    if (ch >= 32 && ch <= 126)
+    {
+        string temp = " ";
+        temp += static_cast<char>(ch);
+        return temp;
+    }
+    
+
+    return "0x" + to_string(static_cast<int>(ch)); // for numbers outside the viewable range
 }
 
 double getEntropy(const unordered_map<unsigned char, uint64_t>& freqMap, uint64_t total)
 {
-    if (total == 0) return 0.0;
+    if (total == 0) 
+        return 0.0;
 
     double entropy = 0.0;
     for (const auto& entry : freqMap)
@@ -44,11 +55,21 @@ double getEntropy(const unordered_map<unsigned char, uint64_t>& freqMap, uint64_
 void showHistogram(const unordered_map<unsigned char, uint64_t>& freqMap, uint64_t total)
 {
     vector<pair<unsigned char, uint64_t>> items(freqMap.begin(), freqMap.end());
-    sort(items.begin(), items.end(), [](const auto& a, const auto& b) {
-        return a.second > b.second;
-        });
 
-    cout << "\nFrequency Histogram (Top 15):\n";
+    for (size_t i = 0; i < items.size(); i++)
+    {
+        size_t maxIdx = i;
+        for (size_t j = i + 1; j < items.size(); j++)
+        {
+            if (items[j].second > items[maxIdx].second)
+            {
+                maxIdx = j;
+            }
+        }
+        swap(items[i], items[maxIdx]);
+    }
+
+    cout << endl << "Frequency Histogram (Top 15): " << endl;
     uint64_t maxCount = items.empty() ? 1 : items[0].second;
     int limit = min(static_cast<int>(items.size()), 15);
 
@@ -56,15 +77,12 @@ void showHistogram(const unordered_map<unsigned char, uint64_t>& freqMap, uint64
     {
         unsigned char ch = items[i].first;
         uint64_t count = items[i].second;
-        double pct = (static_cast<double>(count) / total) * 100.0;
+        double portion = (static_cast<double>(count) / total) * 100.0;
 
         int barLen = static_cast<int>((static_cast<double>(count) / maxCount) * 30);
         string bar(barLen, '#');
 
-        cout << left << setw(6) << formatChar(ch)
-            << " | " << right << setw(8) << count
-            << " (" << fixed << setprecision(2) << setw(5) << pct << "%) "
-            << bar << "\n";
+        cout << left << setw(6) << formatChar(ch) << " | " << right << setw(8) << count << " (" << fixed << setprecision(2) << setw(5) << portion << "%) " << bar << endl;
     }
 }
 
@@ -93,10 +111,11 @@ void analyzeFile(const string& inputFile, const string& outputFile)
         return;
     }
 
-    double realRatio = static_cast<double>(compSize) / origSize;
+    double compressedRatio = static_cast<double>(compSize) / origSize;
     double payloadRatio = static_cast<double>(payloadSize) / origSize;
 
-    double realBpc = (compSize * 8.0) / origSize;
+    double originalBpc = 8;
+    double compressedBpc = (compSize * 8.0) / origSize;
     double payloadBpc = (payloadSize * 8.0) / origSize;
 
     string pathCopy = inputFile;
@@ -104,25 +123,28 @@ void analyzeFile(const string& inputFile, const string& outputFile)
     double entropy = getEntropy(freqMap, origSize);
 
     cout << fixed << setprecision(3);
-    cout << "\nCompression Report: " << inputFile << "\n";
-    cout << "------------------------------------\n";
-    cout << "Original Size   : " << origSize << " bytes\n";
-    cout << "Compressed Size : " << compSize << " bytes\n";
-    cout << "  Header        : " << HEADER_SIZE << " bytes\n";
-    cout << "  Payload       : " << payloadSize << " bytes\n\n";
 
-    cout << "Real Ratio (w/ header)  : " << realRatio
-        << " (" << (1.0 - realRatio) * 100.0 << "% saved)\n";
-    cout << "Payload Ratio (no hdr)  : " << payloadRatio
-        << " (" << (1.0 - payloadRatio) * 100.0 << "% saved)\n\n";
+    cout << endl << "Compression Report " << endl;
+    cout << "----------------------" << endl << endl;
+    cout << "Original Size   = " << origSize << " bytes" << endl;
+    cout << "Compressed Size = " << compSize << " bytes" << endl;
+    cout << "Header     = " << HEADER_SIZE << " bytes" << endl;
+    cout << "Compressed Payload  = " << payloadSize << " bytes" << endl << endl;
 
-    cout << "Encode Time     : " << encodeTime << " ms\n";
-    cout << "Decode Time     : " << decodeTime << " ms\n\n";
+    cout << "Compressed Ratio (with header)  : " << compressedRatio
+        << " (" << (1.0 - compressedRatio) * 100.0 << "% saved)" << endl;
+    cout << "Compressed Payload Ratio (no payload)  : " << payloadRatio
+        << " (" << (1.0 - payloadRatio) * 100.0 << "% saved)" << endl;
 
-    cout << "Entropy (limit) : " << entropy << " bits/char\n";
-    cout << "Payload Actual  : " << payloadBpc << " bits/char\n";
-    cout << "Real Actual     : " << realBpc << " bits/char\n";
-    cout << "Diff vs Entropy : +" << (payloadBpc - entropy) << " bits/char\n";
+
+    cout << "Encode Time: " << encodeTime << " ms" << endl;
+    cout << "Decode Time: " << decodeTime << " ms" << endl << endl;
+
+    cout << "Entropy (limit) : " << entropy << " bits/char" << endl;
+    cout << "Original Bits per character : " << originalBpc << endl;
+    cout << "Compressed Bits per character    : " << compressedBpc << " bits/char" << endl;
+    cout << "Payload Bits per character  : " << payloadBpc << " bits/char" << endl;
+    cout << "Diff vs Entropy : +" << (payloadBpc - entropy) << " bits/char" << endl;
 
     showHistogram(freqMap, origSize);
 }
