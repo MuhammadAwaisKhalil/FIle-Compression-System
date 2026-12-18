@@ -427,3 +427,21 @@ FodyWeavers.xsd
 
 *.exe
 \Data(Compressed\Decompressed)
+
+# Compiled executables and object files
+*.exe
+*.obj
+
+# Top-level build output folder
+x64/
+
+# Ignore the Data folder (update the name if yours is different)
+Data/
+# If you only want to ignore Compressed/Decompressed subfolders inside Data:
+# Data/Compressed/
+# Data/Decompressed/
+
+# Optional: uncomment if you don't want to push your sample text file
+# sample.txt
+*.vcxproj.filters
+*.vcxproj
