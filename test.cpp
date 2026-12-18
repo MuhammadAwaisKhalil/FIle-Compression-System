@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include "huffmanCoding.h"
+#include "huffmanImplementation.cpp"
 #include "report.cpp"
 
 using namespace std;

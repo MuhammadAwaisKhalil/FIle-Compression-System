@@ -1,7 +1,8 @@
 #include<iostream>
-#include "huffmanCoding.h"
 #include<fstream>
+#include "Node.h"
 #include<cstdint>
+#include<unordered_map>
 #include "MinHeap.h"
 #include<string>
 #include<stdexcept>
@@ -9,6 +10,18 @@
 #include<algorithm>
 
 using namespace std;
+
+unordered_map<unsigned char, uint64_t> countFrequenciesofCharacters(string& filepath);
+
+Node* buildTree(unordered_map<unsigned char, uint64_t>& freqMap);
+
+unordered_map<unsigned char, string> generateCodes(Node* root);
+
+void destroyTree(Node* root);
+
+void compressFile(const string& inputFilepath, const string& outputFilepath);
+
+void decompressFile(const string& inputFilepath, const string& outputFilepath);
 
 namespace {
     const char HUFFMAN_MAGIC[] = "HUF1";
